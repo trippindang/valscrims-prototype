@@ -33,6 +33,29 @@
       background-color: #e03e4d;
       box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
     }
+    .map-banned {
+      filter: grayscale(100%) brightness(40%);
+      border-color: #ef4444 !important;
+      position: relative;
+    }
+    .map-banned::after {
+      content: 'BANNED';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Teko', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #ef4444;
+      letter-spacing: 0.1em;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .map-picked {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
@@ -45,7 +68,8 @@
         <span class="bg-red-500/10 text-red-400 text-xs px-2 py-0.5 rounded border border-red-500/20 font-mono">VCT EDITION</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="#map-roulette" class="text-sm font-semibold text-slate-300 hover:text-red-400 transition-colors">Map Roulette</a>
+        <a href="#pick-ban" class="text-sm font-semibold text-slate-300 hover:text-red-400 transition-colors">Map Pick/Ban</a>
+        <a href="#map-roulette" class="text-sm font-semibold text-slate-300 hover:text-red-400 transition-colors">Roulette</a>
         <a href="#slots" class="text-sm font-semibold text-slate-300 hover:text-red-400 transition-colors">Slots</a>
         <button onclick="openModal()" class="btn-val text-xs font-bold uppercase tracking-wider px-4 py-2 rounded">Register Team</button>
       </div>
@@ -59,70 +83,53 @@
         VALORANT SCRIM & <span class="text-red-500">TOURNAMENT</span>
       </h1>
       <p class="mt-4 text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-        Automated matchmaking platform for competitive Valorant teams. Book your scrim slot, ban/pick maps using our interactive roulette, and lock in your roster.
+        Automated matchmaking platform for competitive Valorant teams. Manage VCT Map Pick/Ban, spin the Map Roulette, and book your 16-team tournament slot.
       </p>
       <div class="mt-6 flex justify-center gap-4">
-        <a href="#map-roulette" class="btn-val px-6 py-2.5 rounded text-sm font-bold uppercase tracking-wider">Spin Map Roulette</a>
-        <a href="#slots" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-2.5 rounded text-sm font-bold uppercase tracking-wider transition-all">View 16 Slots</a>
+        <a href="#pick-ban" class="btn-val px-6 py-2.5 rounded text-sm font-bold uppercase tracking-wider">Map Ban Simulator</a>
+        <a href="#map-roulette" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-2.5 rounded text-sm font-bold uppercase tracking-wider transition-all">Spin Roulette</a>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 flex-1">
 
-    <!-- MAP ROULETTE SECTION -->
+    <!-- MAP PICK / BAN SIMULATOR SECTION (FITUR LAMA) -->
+    <section id="pick-ban" class="scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div>
+          <h2 class="text-4xl font-teko font-bold uppercase tracking-wider text-white">VCT MAP PICK & BAN SIMULATOR</h2>
+          <p class="text-slate-400 text-sm">Interactive 7-map veto system. Click any map to Ban/Pick sequentially.</p>
+        </div>
+        <button onclick="resetBanPick()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-4 py-2 rounded text-xs font-mono uppercase tracking-wider self-start sm:self-auto">
+          ↺ Reset Veto State
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="map-veto-grid">
+        <!-- Veto Map cards rendered by JS -->
+      </div>
+    </section>
+
+    <!-- MAP ROULETTE SECTION (FITUR BARU TAMBAHAN) -->
     <section id="map-roulette" class="scroll-mt-20">
       <div class="text-center mb-8">
-        <h2 class="text-4xl font-teko font-bold uppercase tracking-wider text-white">VCT MAP ROULETTE</h2>
-        <p class="text-slate-400 text-sm">Decision tool to randomly decide the battleground map for your scrim or match</p>
+        <h2 class="text-4xl font-teko font-bold uppercase tracking-wider text-white">VCT MAP ROULETTE (RANDOMIZER)</h2>
+        <p class="text-slate-400 text-sm">Need a quick random map for BO1 scrims? Spin the wheel below.</p>
       </div>
 
       <div class="max-w-xl mx-auto val-card rounded-xl p-6 text-center relative overflow-hidden">
-        <!-- ROULETTE DISPLAY BOX -->
         <div id="roulette-box" class="w-full h-64 rounded-lg border-2 border-slate-700 relative overflow-hidden bg-slate-900 flex items-center justify-center transition-all duration-300">
-          <img id="roulette-img" src="ascent.jpeg" alt="Selected Map" class="w-full h-full object-cover filter brightness-90 transition-transform duration-100" />
+          <img id="roulette-img" src="ascent.webp" alt="Selected Map" class="w-full h-full object-cover filter brightness-90 transition-transform duration-100" />
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none"></div>
           <div id="roulette-name" class="absolute bottom-4 left-4 right-4 font-teko text-5xl font-bold tracking-widest text-white drop-shadow-lg uppercase">
             ASCENT
           </div>
         </div>
 
-        <!-- SPIN BUTTON -->
         <button id="btn-spin" onclick="spinMapRoulette()" class="btn-val w-full mt-6 py-3.5 rounded-lg text-lg font-teko font-bold tracking-widest uppercase text-white flex items-center justify-center gap-2">
           <span>🎲</span> <span>SPIN MAP ROULETTE</span>
         </button>
-      </div>
-
-      <!-- MAP LIST PREVIEW -->
-      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="ascent.jpeg" alt="Ascent" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">ASCENT</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="bind" alt="Bind" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">BIND</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="haven.jpeg" alt="Haven" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">HAVEN</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="icebox.jpeg" alt="Icebox" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">ICEBOX</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="lotus" alt="Lotus" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">LOTUS</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="split.jpeg" alt="Split" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">SPLIT</span>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded p-2 text-center">
-          <img src="sunset.jpeg" alt="Sunset" class="h-16 w-full object-cover rounded mb-1">
-          <span class="text-xs font-mono text-slate-300">SUNSET</span>
-        </div>
       </div>
     </section>
 
@@ -173,17 +180,50 @@
   </footer>
 
   <script>
-    // MAP ROULETTE LOGIC EXACT FILE MATCH
+    // LIST MAP ALL WEBP
     const VCT_MAPS = [
-      { name: 'ASCENT', file: 'ascent.jpeg' },
-      { name: 'BIND', file: 'bind' },
-      { name: 'HAVEN', file: 'haven.jpeg' },
-      { name: 'ICEBOX', file: 'icebox.jpeg' },
-      { name: 'LOTUS', file: 'lotus' },
-      { name: 'SPLIT', file: 'split.jpeg' },
-      { name: 'SUNSET', file: 'sunset.jpeg' }
+      { id: 'ascent', name: 'ASCENT', file: 'ascent.webp' },
+      { id: 'bind', name: 'BIND', file: 'bind.webp' },
+      { id: 'haven', name: 'HAVEN', file: 'haven.webp' },
+      { id: 'icebox', name: 'ICEBOX', file: 'icebox.webp' },
+      { id: 'lotus', name: 'LOTUS', file: 'lotus.webp' },
+      { id: 'split', name: 'SPLIT', file: 'split.webp' },
+      { id: 'sunset', name: 'SUNSET', file: 'sunset.webp' }
     ];
 
+    // 1. MAP PICK / BAN LOGIC
+    let mapState = VCT_MAPS.map(m => ({ ...m, status: 'AVAILABLE' }));
+
+    function renderVetoGrid() {
+      const grid = document.getElementById('map-veto-grid');
+      grid.innerHTML = mapState.map(m => `
+        <div onclick="toggleMapVeto('${m.id}')" class="val-card rounded-lg overflow-hidden cursor-pointer transition-all ${m.status === 'BANNED' ? 'map-banned' : m.status === 'PICKED' ? 'map-picked' : 'hover:scale-[1.02]'} border-2 border-slate-800 relative h-48">
+          <img src="${m.file}" alt="${m.name}" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+            <span class="font-teko text-3xl font-bold tracking-wider text-white">${m.name}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded ${m.status === 'BANNED' ? 'bg-red-500/20 text-red-400 border border-red-500/40' : m.status === 'PICKED' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'}">
+              ${m.status}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleMapVeto(id) {
+      const target = mapState.find(m => m.id === id);
+      if (target.status === 'AVAILABLE') target.status = 'BANNED';
+      else if (target.status === 'BANNED') target.status = 'PICKED';
+      else target.status = 'AVAILABLE';
+      renderVetoGrid();
+    }
+
+    function resetBanPick() {
+      mapState = VCT_MAPS.map(m => ({ ...m, status: 'AVAILABLE' }));
+      renderVetoGrid();
+    }
+
+    // 2. MAP ROULETTE LOGIC
     let isSpinning = false;
 
     function spinMapRoulette() {
@@ -229,7 +269,7 @@
       runRoulette();
     }
 
-    // 16 SLOTS LOGIC
+    // 3. 16 SLOTS LOGIC
     let selectedSlot = null;
     const slotsData = Array.from({ length: 16 }, (_, i) => ({
       id: i + 1,
@@ -281,6 +321,8 @@
       }
     }
 
+    // INIT
+    renderVetoGrid();
     renderSlots();
   </script>
 </body>
